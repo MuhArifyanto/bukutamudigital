@@ -2,179 +2,247 @@
 {% load static custom_filters %}
 
 {% block title %}Detail Kunjungan - {{ kunjungan.tamu.name }}{% endblock %}
+{% block page_title %}Detail &amp; Verifikasi Kunjungan{% endblock %}
+{% block page_subtitle %}Tinjau profil tamu, jadwal kedatangan, dan riwayat status kunjungan{% endblock %}
 
-{% block content %}
+{% block extra_css %}
 <style>
-    /* Premium UI Styles */
-    .page-header {
+    .detail-top-bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+        margin-bottom: 1.35rem;
     }
-    .btn-back {
-        background: #fff;
-        border: 1px solid #e2e8f0;
-        color: #475569;
-        font-weight: 600;
-        border-radius: 12px;
-        padding: 0.6rem 1.25rem;
-        transition: all 0.2s;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    .back-links-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
     }
-    .btn-back:hover {
-        background: #f8fafc;
-        color: #0f172a;
+    .btn-back-list {
+        background: #ffffff;
+        border: 1px solid #d1d5db;
+        color: #1f2937;
+        font-weight: 700;
+        font-size: 0.84rem;
+        border-radius: 10px;
+        padding: 0.52rem 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        text-decoration: none;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+    }
+    .btn-back-list:hover {
+        background: #ecfdf5;
+        border-color: #10b981;
+        color: #065f46;
         transform: translateY(-1px);
-        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
     }
-    
+    .btn-back-dash {
+        color: #6b7280;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+        padding: 0.45rem 0.75rem;
+        border-radius: 8px;
+        transition: var(--transition);
+    }
+    .btn-back-dash:hover {
+        color: #0f4c35;
+        background: rgba(16, 185, 129, 0.08);
+    }
+
+    .ticket-meta-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+    }
+    .ticket-code-pill {
+        background: #ffffff;
+        border: 1px solid #d1fae5;
+        color: #065f46;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-weight: 800;
+        font-size: 0.82rem;
+        padding: 0.4rem 0.85rem;
+        border-radius: 99px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    /* Status Badges */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.42rem 0.95rem;
+        border-radius: 99px;
+        font-size: 0.8rem;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+    }
+    .badge-menunggu { background: #fef3c7; color: #b45309; border: 1px solid #fde68a; }
+    .badge-disetujui { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+    .badge-ditolak { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .badge-inprogress { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .badge-selesai { background: #ecfdf5; color: #047857; border: 1px solid #6ee7b7; }
+
+    /* Cards */
     .detail-card {
-        background: #fff;
-        border-radius: 20px;
-        border: 1px solid #f1f5f9;
-        box-shadow: 0 10px 25px -5px rgba(0,0,0,0.02), 0 8px 10px -6px rgba(0,0,0,0.02);
-        margin-bottom: 1.5rem;
+        background: #ffffff;
+        border-radius: 16px;
+        border: 1px solid rgba(15, 76, 53, 0.08);
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.35rem;
         overflow: hidden;
     }
     .card-title-modern {
-        font-size: 1.1rem;
+        font-size: 1rem;
         font-weight: 800;
         color: #0f172a;
         margin: 0;
         display: flex;
         align-items: center;
-        gap: 0.75rem;
-        padding: 1.5rem 1.5rem 1rem;
-        border-bottom: 1px solid #f8fafc;
-    }
-    .card-title-modern i {
-        color: var(--accent, #10b981);
-        background: rgba(16, 185, 129, 0.1);
-        padding: 0.6rem;
-        border-radius: 10px;
-        font-size: 1rem;
-    }
-    .card-body-modern {
-        padding: 1.5rem;
-    }
-    
-    .info-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-        gap: 1.5rem;
-    }
-    .info-item {
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-    }
-    .info-label {
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: #94a3b8;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-    }
-    .info-value {
-        font-size: 0.95rem;
-        font-weight: 600;
-        color: #1e293b;
-    }
-    
-    /* Beautiful Timeline */
-    .timeline-container {
-        position: relative;
-        padding-left: 2rem;
-    }
-    .timeline-container::before {
-        content: '';
-        position: absolute;
-        left: 0.5rem;
-        top: 0.5rem;
-        bottom: 0.5rem;
-        width: 2px;
-        background: #e2e8f0;
-    }
-    .timeline-item {
-        position: relative;
-        margin-bottom: 1.5rem;
-    }
-    .timeline-item:last-child {
-        margin-bottom: 0;
-    }
-    .timeline-dot {
-        position: absolute;
-        left: -2rem;
-        top: 0.25rem;
-        width: 1rem;
-        height: 1rem;
-        border-radius: 50%;
-        border: 2px solid #fff;
-        box-shadow: 0 0 0 2px #e2e8f0;
-        background: #fff;
-        z-index: 1;
-    }
-    .timeline-dot.active {
-        background: var(--accent, #10b981);
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
-    }
-    .timeline-content {
-        background: #f8fafc;
-        border-radius: 12px;
-        padding: 1rem;
-        border: 1px solid #f1f5f9;
-    }
-    .timeline-title {
-        font-weight: 700;
-        color: #0f172a;
-        font-size: 0.9rem;
-        display: flex;
         justify-content: space-between;
-        margin-bottom: 0.25rem;
+        gap: 0.75rem;
+        padding: 1.1rem 1.4rem;
+        background: #f9fafb;
+        border-bottom: 1px solid #f1f5f9;
     }
-    .timeline-time {
-        font-size: 0.75rem;
-        color: #64748b;
-        font-weight: 500;
+    .card-title-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
     }
-    .timeline-meta {
-        font-size: 0.8rem;
-        color: #64748b;
-        margin-top: 0.25rem;
+    .card-title-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        flex-shrink: 0;
     }
-    .timeline-notes {
-        margin-top: 0.5rem;
-        padding: 0.75rem;
-        background: #fff;
-        border-radius: 8px;
-        font-size: 0.85rem;
-        color: #475569;
-        font-style: italic;
-        border-left: 3px solid #cbd5e1;
+    .icon-emerald { background: #d1fae5; color: #059669; }
+    .icon-amber { background: #fef3c7; color: #d97706; }
+    .icon-blue { background: #dbeafe; color: #2563eb; }
+    .icon-slate { background: #f1f5f9; color: #475569; }
+
+    .card-body-modern {
+        padding: 1.35rem 1.4rem;
     }
 
-    /* Badges */
-    .status-badge {
+    /* Visitor Profile Banner inside Card */
+    .visitor-hero {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding-bottom: 1.2rem;
+        margin-bottom: 1.2rem;
+        border-bottom: 1px dashed #e2e8f0;
+        flex-wrap: wrap;
+    }
+    .visitor-avatar-lg {
+        width: 58px;
+        height: 58px;
+        border-radius: 14px;
+        background: linear-gradient(135deg, #0f4c35 0%, #10b981 100%);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.45rem;
+        font-weight: 800;
+        flex-shrink: 0;
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+    }
+    .visitor-name {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0 0 0.25rem;
+        line-height: 1.2;
+    }
+    .visitor-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .visitor-chip {
         display: inline-flex;
         align-items: center;
         gap: 0.35rem;
-        padding: 0.35rem 0.85rem;
-        border-radius: 99px;
-        font-size: 0.8rem;
-        font-weight: 700;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #475569;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.25rem 0.6rem;
     }
-    .badge-menunggu { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
-    .badge-disetujui { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; }
-    .badge-ditolak { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-    .badge-inprogress { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
-    
-    /* Action Form */
+
+    /* Info Tiles */
+    .info-tiles-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.85rem;
+        margin-bottom: 1.2rem;
+    }
+    .info-tile {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 0.85rem 1rem;
+    }
+    .info-label {
+        font-size: 0.68rem;
+        font-weight: 800;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.25rem;
+        display: block;
+    }
+    .info-value {
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .purpose-box {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-left: 4px solid #10b981;
+        border-radius: 10px;
+        padding: 0.95rem 1.1rem;
+        color: #14532d;
+        font-size: 0.92rem;
+        font-weight: 600;
+        line-height: 1.55;
+    }
+    .notes-box {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        border-left: 4px solid #f59e0b;
+        border-radius: 10px;
+        padding: 0.9rem 1.1rem;
+        color: #92400e;
+        font-size: 0.88rem;
+        line-height: 1.5;
+        margin-top: 0.9rem;
+    }
+
+    /* Decision Action Radio Cards */
     .action-radio-group {
-        display: flex;
-        gap: 1rem;
-        flex-wrap: wrap;
-        margin-bottom: 1.5rem;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
     }
     .action-radio-group .form-check {
         padding: 0;
@@ -184,388 +252,583 @@
         display: none;
     }
     .action-radio-group .form-check-label {
-        display: inline-block;
-        padding: 0.75rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        width: 100%;
+        padding: 0.8rem 0.9rem;
         background: #f8fafc;
-        border: 2px solid #e2e8f0;
+        border: 1.5px solid #e2e8f0;
         border-radius: 12px;
-        font-weight: 600;
-        color: #64748b;
+        font-weight: 700;
+        font-size: 0.86rem;
+        color: #475569;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: var(--transition);
+        text-align: center;
     }
-    .action-radio-group .form-check-input:checked + .form-check-label {
-        background: #eff6ff;
-        border-color: #3b82f6;
-        color: #1d4ed8;
-        box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+    .action-radio-group .form-check-label:hover {
+        border-color: #94a3b8;
+        background: #ffffff;
     }
-    
+    .action-radio-group .form-check-input[value="approve"]:checked + .form-check-label {
+        background: #ecfdf5;
+        border-color: #10b981;
+        color: #065f46;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.16);
+    }
+    .action-radio-group .form-check-input[value="reject"]:checked + .form-check-label {
+        background: #fef2f2;
+        border-color: #ef4444;
+        color: #b91c1c;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.14);
+    }
+    .action-radio-group .form-check-input[value="reschedule"]:checked + .form-check-label {
+        background: #fffbeb;
+        border-color: #f59e0b;
+        color: #b45309;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.14);
+    }
+
     .form-control, .form-select {
-        border-radius: 12px;
+        border-radius: 10px;
         border: 1px solid #cbd5e1;
-        padding: 0.75rem 1rem;
-        font-size: 0.95rem;
+        padding: 0.68rem 0.95rem;
+        font-size: 0.88rem;
     }
     .form-control:focus, .form-select:focus {
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        border-color: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
     }
-    
+
+    .btn-submit-emerald {
+        background: linear-gradient(135deg, #0f4c35 0%, #059669 100%);
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        padding: 0.78rem 1.35rem;
+        font-weight: 700;
+        font-size: 0.92rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: var(--transition);
+    }
+    .btn-submit-emerald:hover {
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+    }
+    .btn-delegate-outline {
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 0.78rem 1.15rem;
+        font-weight: 700;
+        font-size: 0.88rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.45rem;
+        transition: var(--transition);
+    }
+    .btn-delegate-outline:hover {
+        background: #f8fafc;
+        border-color: #64748b;
+        color: #0f172a;
+    }
+
+    /* Timeline */
+    .timeline-container {
+        position: relative;
+        padding-left: 1.75rem;
+    }
+    .timeline-container::before {
+        content: '';
+        position: absolute;
+        left: 0.45rem;
+        top: 0.4rem;
+        bottom: 0.4rem;
+        width: 2px;
+        background: #e2e8f0;
+    }
+    .timeline-item {
+        position: relative;
+        margin-bottom: 1rem;
+    }
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+    .timeline-dot {
+        position: absolute;
+        left: -1.68rem;
+        top: 0.35rem;
+        width: 0.85rem;
+        height: 0.85rem;
+        border-radius: 50%;
+        border: 2px solid #ffffff;
+        box-shadow: 0 0 0 2px #cbd5e1;
+        background: #94a3b8;
+        z-index: 1;
+    }
+    .timeline-dot.active {
+        background: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+    .timeline-content {
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 0.8rem 0.95rem;
+        border: 1px solid #f1f5f9;
+    }
+    .timeline-title {
+        font-weight: 700;
+        color: #0f172a;
+        font-size: 0.84rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    .timeline-time {
+        font-size: 0.72rem;
+        color: #64748b;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .timeline-meta {
+        font-size: 0.76rem;
+        color: #64748b;
+        margin-top: 0.2rem;
+    }
+    .timeline-notes {
+        margin-top: 0.45rem;
+        padding: 0.55rem 0.7rem;
+        background: #ffffff;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        color: #334155;
+        border-left: 3px solid #10b981;
+    }
+
     /* Chat Callout */
     .chat-callout {
-        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-        border-radius: 20px;
-        padding: 2rem;
-        color: #fff;
+        background: linear-gradient(135deg, #0f4c35 0%, #10b981 100%);
+        border-radius: 16px;
+        padding: 1.5rem;
+        color: #ffffff;
         text-align: center;
-        box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+        box-shadow: 0 10px 24px -6px rgba(15, 76, 53, 0.35);
+    }
+    .chat-callout-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.16);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        margin-bottom: 0.75rem;
     }
     .chat-callout h5 {
         font-weight: 800;
-        margin-bottom: 0.5rem;
+        font-size: 1.05rem;
+        margin-bottom: 0.35rem;
     }
     .chat-callout p {
-        color: rgba(255,255,255,0.8);
-        font-size: 0.9rem;
-        margin-bottom: 1.5rem;
+        color: rgba(255, 255, 255, 0.86);
+        font-size: 0.84rem;
+        margin-bottom: 1.15rem;
+        line-height: 1.45;
     }
     .chat-callout .btn-chat {
-        background: #fff;
-        color: #059669;
-        font-weight: 700;
-        border-radius: 12px;
-        padding: 0.75rem 1.5rem;
+        background: #ffffff;
+        color: #065f46;
+        font-weight: 800;
+        font-size: 0.86rem;
+        border-radius: 10px;
+        padding: 0.65rem 1.25rem;
         display: inline-flex;
         align-items: center;
-        gap: 0.5rem;
-        transition: all 0.2s;
+        justify-content: center;
+        gap: 0.45rem;
+        width: 100%;
         text-decoration: none;
+        transition: var(--transition);
     }
     .chat-callout .btn-chat:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
     }
 
-    @media (max-width: 576px) {
-        .card-header-custom { padding: 1.15rem; flex-wrap: wrap; gap: 0.5rem; }
-        .card-body-custom { padding: 1.15rem; }
-        .action-radio-group { flex-direction: column; gap: 0.65rem; }
-        .action-radio-group .form-check,
-        .action-radio-group .form-check-label { width: 100%; text-align: center; padding: 0.65rem 1rem; }
-        .chat-callout { padding: 1.35rem; border-radius: 16px; }
-        .chat-callout .btn-chat { width: 100%; justify-content: center; }
-        .timeline-title { flex-direction: column; gap: 0.15rem; }
+    @media (max-width: 767.98px) {
+        .info-tiles-grid {
+            grid-template-columns: 1fr;
+        }
+        .action-radio-group {
+            grid-template-columns: 1fr;
+        }
+        .card-body-modern {
+            padding: 1.1rem;
+        }
     }
 </style>
+{% endblock %}
 
-<div class="container-fluid py-2">
-    <div class="page-header">
-        <a href="{% url 'tamu:pegawai_dashboard' %}" class="btn-back text-decoration-none">
-            <i class="fas fa-arrow-left me-2"></i> Kembali ke Dashboard
+{% block content %}
+<div class="detail-top-bar">
+    <div class="back-links-group">
+        <a href="{% url 'tamu:pegawai_kunjungan_list' %}" class="btn-back-list">
+            <i class="fas fa-arrow-left"></i> Kembali ke Daftar Kunjungan
+        </a>
+        <a href="{% url 'tamu:pegawai_dashboard' %}" class="btn-back-dash">
+            <i class="fas fa-home me-1"></i> Dashboard
         </a>
     </div>
-    
-    <div class="row g-4">
-        <!-- Left Column: Details -->
-        <div class="col-lg-8">
-            <!-- Guest Info -->
-            <div class="detail-card">
-                <div class="card-title-modern">
-                    <i class="fas fa-user-circle"></i> Informasi Tamu
-                </div>
-                <div class="card-body-modern">
-                    <div class="info-grid">
-                        <div class="info-item">
-                            <span class="info-label">Nama Lengkap</span>
-                            <span class="info-value">{{ kunjungan.tamu.name }}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Instansi / Asal</span>
-                            <span class="info-value">{{ kunjungan.tamu.instansi|default:"Pribadi" }}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Telepon / WhatsApp</span>
-                            <span class="info-value">{{ kunjungan.tamu.phone }}</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Email</span>
-                            <span class="info-value">{{ kunjungan.tamu.email|default:"-" }}</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Visit Info -->
-            <div class="detail-card">
-                <div class="card-title-modern">
-                    <i class="fas fa-calendar-alt" style="color: #3b82f6; background: rgba(59, 130, 246, 0.1);"></i> Detail Kunjungan
-                </div>
-                <div class="card-body-modern">
-                    <div class="info-grid mb-4">
-                        <div class="info-item">
-                            <span class="info-label">Waktu Kedatangan</span>
-                            <span class="info-value">{{ kunjungan.arrival_time|date:"d F Y, H:i" }} WIB</span>
-                        </div>
-                        <div class="info-item">
-                            <span class="info-label">Status Saat Ini</span>
-                            <div>
-                                {% if kunjungan.status == 'menunggu_pegawai' %}
-                                    <span class="status-badge badge-menunggu"><i class="fas fa-clock"></i> Menunggu Respons Anda</span>
-                                {% elif kunjungan.status == 'disetujui_pegawai' or kunjungan.status == 'disetujui' %}
-                                    <span class="status-badge badge-disetujui"><i class="fas fa-check-circle"></i> Disetujui</span>
-                                {% elif kunjungan.status == 'ditolak_pegawai' or kunjungan.status == 'cancelled' %}
-                                    <span class="status-badge badge-ditolak"><i class="fas fa-times-circle"></i> Dibatalkan / Ditolak</span>
-                                {% elif kunjungan.status == 'in_progress' %}
-                                    <span class="status-badge badge-inprogress"><i class="fas fa-sync fa-spin"></i> Pertemuan Berlangsung</span>
-                                {% elif kunjungan.status == 'completed' %}
-                                    <span class="status-badge" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;"><i class="fas fa-flag-checkered"></i> Selesai</span>
-                                {% else %}
-                                    <span class="status-badge bg-secondary text-white">{{ kunjungan.get_status_display }}</span>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="info-item mb-3">
-                        <span class="info-label">Tujuan / Keperluan</span>
-                        <div class="info-value" style="background: #f8fafc; padding: 1rem; border-radius: 12px; margin-top: 0.5rem; border: 1px solid #e2e8f0; line-height: 1.5;">
-                            {{ kunjungan.purpose }}
-                        </div>
-                    </div>
-                    
-                    {% if kunjungan.notes %}
-                    <div class="info-item">
-                        <span class="info-label">Catatan Tamu</span>
-                        <div class="info-value" style="background: #fffbeb; padding: 1rem; border-radius: 12px; margin-top: 0.5rem; border: 1px solid #fde68a; color: #92400e;">
-                            <i class="fas fa-quote-left opacity-50 me-2"></i> {{ kunjungan.notes }}
-                        </div>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-            
-            <!-- Approval Form -->
-            {% if can_respond and form %}
-            <div class="detail-card" style="border: 1px solid #fde68a;">
-                <div class="card-title-modern" style="border-bottom-color: #fef3c7;">
-                    <i class="fas fa-clipboard-check" style="color: #d97706; background: #fef3c7;"></i> Berikan Keputusan
-                </div>
-                <div class="card-body-modern">
-                    <form method="post">
-                        {% csrf_token %}
-                        
-                        <div class="mb-4">
-                            <label class="info-label mb-2 d-block">Aksi yang Anda ambil:</label>
-                            <div class="action-radio-group">
-                                {% for radio in form.action %}
-                                    <div class="form-check">
-                                        {{ radio.tag }}
-                                        <label class="form-check-label" for="{{ radio.id_for_label }}">
-                                            {% if radio.choice_label == 'Setujui' %}
-                                                <i class="fas fa-check-circle text-success me-1"></i> {{ radio.choice_label }}
-                                            {% elif radio.choice_label == 'Tolak' %}
-                                                <i class="fas fa-times-circle text-danger me-1"></i> {{ radio.choice_label }}
-                                            {% else %}
-                                                <i class="fas fa-calendar-alt text-warning me-1"></i> {{ radio.choice_label }}
-                                            {% endif %}
-                                        </label>
-                                    </div>
-                                {% endfor %}
-                            </div>
-                            {% if form.action.errors %}
-                                <div class="text-danger small mt-1">{{ form.action.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="mb-4" id="rejectionReasonDiv" style="display: none;">
-                            <label class="info-label mb-2 d-block">Alasan (Wajib jika menolak/reschedule):</label>
-                            {{ form.rejection_reason }}
-                            {% if form.rejection_reason.errors %}
-                                <div class="text-danger small mt-1">{{ form.rejection_reason.errors.0 }}</div>
-                            {% endif %}
-                        </div>
 
-                        <div class="mb-4" id="rescheduleTimeDiv" style="display: none;">
-                            <label class="info-label mb-2 d-block">Usulan Waktu Baru:</label>
-                            {{ form.reschedule_time }}
-                            {% if form.reschedule_time.errors %}
-                                <div class="text-danger small mt-1">{{ form.reschedule_time.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-                        
-                        <div class="mb-4">
-                            <label class="info-label mb-2 d-block">Pesan Tambahan (Opsional):</label>
-                            {{ form.notes }}
-                        </div>
-                        
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary flex-grow-1 py-3" style="border-radius: 12px; font-weight: 700; font-size: 1rem;">
-                                <i class="fas fa-paper-plane me-2"></i> Kirim Keputusan
-                            </button>
-                            <button type="button" class="btn btn-outline-secondary py-3 px-3" data-bs-toggle="modal" data-bs-target="#delegateModal" style="border-radius: 12px; font-weight: 700; font-size: 1rem;">
-                                <i class="fas fa-exchange-alt"></i> Delegasikan
-                            </button>
-                        </div>
-                    </form>
+    <div class="ticket-meta-group">
+        <span class="ticket-code-pill">
+            <i class="fas fa-ticket-alt me-1"></i> #{{ kunjungan.id|stringformat:"s"|slice:":8"|upper }}
+        </span>
+        {% if kunjungan.status == 'menunggu_pegawai' %}
+            <span class="status-badge badge-menunggu"><i class="fas fa-clock"></i> Menunggu Respons Anda</span>
+        {% elif kunjungan.status == 'disetujui_pegawai' %}
+            <span class="status-badge badge-inprogress"><i class="fas fa-thumbs-up"></i> Disetujui Pegawai</span>
+        {% elif kunjungan.status == 'disetujui' %}
+            <span class="status-badge badge-disetujui"><i class="fas fa-check-double"></i> Disetujui (ACC)</span>
+        {% elif kunjungan.status == 'ditolak_pegawai' or kunjungan.status == 'ditolak_admin' or kunjungan.status == 'cancelled' %}
+            <span class="status-badge badge-ditolak"><i class="fas fa-times-circle"></i> Dibatalkan / Ditolak</span>
+        {% elif kunjungan.status == 'in_progress' %}
+            <span class="status-badge badge-inprogress"><i class="fas fa-spinner fa-spin"></i> Pertemuan Berlangsung</span>
+        {% elif kunjungan.status == 'completed' %}
+            <span class="status-badge badge-selesai"><i class="fas fa-flag-checkered"></i> Selesai</span>
+        {% else %}
+            <span class="status-badge badge-menunggu">{{ kunjungan.get_status_display }}</span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4 align-items-start">
+    <!-- Kolom Kiri: Profil Tamu, Detail Kunjungan, Keputusan & Laporan -->
+    <div class="col-lg-8">
+        <!-- Ringkasan Profil Tamu & Detail Kunjungan -->
+        <div class="detail-card">
+            <div class="card-title-modern">
+                <div class="card-title-left">
+                    <span class="card-title-icon icon-emerald"><i class="fas fa-id-card"></i></span>
+                    <span>Informasi Tamu &amp; Jadwal Kunjungan</span>
                 </div>
             </div>
-            
-            <!-- Modal Delegasi -->
-            <div class="modal fade" id="delegateModal" tabindex="-1" aria-labelledby="delegateModalLabel" aria-hidden="true">
-              <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content" style="border-radius: 16px; border:none;">
-                  <div class="modal-header" style="border-bottom: 1px solid #f1f5f9;">
-                    <h5 class="modal-title fw-bold" id="delegateModalLabel"><i class="fas fa-exchange-alt text-primary me-2"></i> Delegasikan Kunjungan</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                  </div>
-                  <form method="post">
+            <div class="card-body-modern">
+                <div class="visitor-hero">
+                    <div class="visitor-avatar-lg">{{ kunjungan.tamu.name|make_list|first|upper }}</div>
+                    <div style="min-width: 0; flex: 1;">
+                        <h4 class="visitor-name">{{ kunjungan.tamu.name }}</h4>
+                        <div class="visitor-chips">
+                            <span class="visitor-chip">
+                                <i class="fas fa-building text-success"></i>
+                                {{ kunjungan.tamu.instansi|default:"Pribadi / Umum" }}
+                            </span>
+                            <span class="visitor-chip">
+                                <i class="fas fa-phone-alt text-success"></i>
+                                {{ kunjungan.tamu.phone|default:"-" }}
+                            </span>
+                            <span class="visitor-chip">
+                                <i class="fas fa-envelope text-success"></i>
+                                {{ kunjungan.tamu.email|default:"-" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-tiles-grid">
+                    <div class="info-tile">
+                        <span class="info-label">Waktu Kedatangan</span>
+                        <span class="info-value">{{ kunjungan.arrival_time|date:"d M Y" }}</span>
+                        <div class="small text-muted fw-semibold">{{ kunjungan.arrival_time|time:"H:i" }} WIB</div>
+                    </div>
+                    <div class="info-tile">
+                        <span class="info-label">Bidang / Unit Tujuan</span>
+                        <span class="info-value">
+                            {% if kunjungan.pegawai and kunjungan.pegawai.department_rel %}
+                                {{ kunjungan.pegawai.department_rel.nama }}
+                            {% elif kunjungan.pegawai and kunjungan.pegawai.department %}
+                                {{ kunjungan.pegawai.department }}
+                            {% else %}
+                                Diskominfosantik
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="info-tile">
+                        <span class="info-label">Pegawai Dituju</span>
+                        <span class="info-value">{{ kunjungan.pegawai.name|default:"-" }}</span>
+                        <div class="small text-muted">{{ kunjungan.pegawai.jabatan|default:"Pegawai" }}</div>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="info-label">Tujuan / Keperluan Kunjungan</span>
+                    <div class="purpose-box">{{ kunjungan.purpose }}</div>
+                </div>
+
+                {% if kunjungan.notes %}
+                <div class="notes-box">
+                    <div class="small fw-bold text-uppercase mb-1"><i class="fas fa-sticky-note me-1"></i> Catatan Tamu</div>
+                    {{ kunjungan.notes }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Form Keputusan Pegawai -->
+        {% if can_respond and form %}
+        <div class="detail-card" style="border-color: #fde68a;">
+            <div class="card-title-modern" style="background: #fffbeb; border-bottom-color: #fde68a;">
+                <div class="card-title-left">
+                    <span class="card-title-icon icon-amber"><i class="fas fa-clipboard-check"></i></span>
+                    <span>Berikan Keputusan Verifikasi</span>
+                </div>
+            </div>
+            <div class="card-body-modern">
+                <form method="post" id="pegawaiDecisionForm">
                     {% csrf_token %}
-                    <div class="modal-body">
-                      <p class="text-muted small mb-3">Pilih rekan kerja di departemen Anda untuk menangani kunjungan tamu ini.</p>
-                      <div class="mb-3">
-                        <label class="form-label fw-bold">Pilih Rekan Kerja</label>
-                        <select name="delegate_to" class="form-select" required style="border-radius:10px;">
+
+                    <div class="mb-3">
+                        <label class="info-label mb-2">Pilih Keputusan Anda:</label>
+                        <div class="action-radio-group">
+                            {% for radio in form.action %}
+                                <div class="form-check">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label" for="{{ radio.id_for_label }}">
+                                        {% if radio.choice_label == 'Setujui' %}
+                                            <i class="fas fa-check-circle text-success"></i> {{ radio.choice_label }}
+                                        {% elif radio.choice_label == 'Tolak' %}
+                                            <i class="fas fa-times-circle text-danger"></i> {{ radio.choice_label }}
+                                        {% else %}
+                                            <i class="fas fa-calendar-alt text-warning"></i> {{ radio.choice_label }}
+                                        {% endif %}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.action.errors %}
+                            <div class="text-danger small mt-1">{{ form.action.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3" id="rejectionReasonDiv" style="display: none;">
+                        <label for="{{ form.rejection_reason.id_for_label }}" class="info-label mb-2">Alasan Penolakan / Penjadwalan Ulang <span class="text-danger">*</span></label>
+                        {{ form.rejection_reason }}
+                        {% if form.rejection_reason.errors %}
+                            <div class="text-danger small mt-1">{{ form.rejection_reason.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3" id="rescheduleTimeDiv" style="display: none;">
+                        <label for="{{ form.reschedule_time.id_for_label }}" class="info-label mb-2">Usulan Waktu Baru <span class="text-danger">*</span></label>
+                        {{ form.reschedule_time }}
+                        {% if form.reschedule_time.errors %}
+                            <div class="text-danger small mt-1">{{ form.reschedule_time.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.notes.id_for_label }}" class="info-label mb-2">Catatan Tambahan (Opsional)</label>
+                        {{ form.notes }}
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn-submit-emerald flex-grow-1">
+                            <i class="fas fa-paper-plane"></i> Kirim Keputusan
+                        </button>
+                        <button type="button" class="btn-delegate-outline" data-bs-toggle="modal" data-bs-target="#delegateModal">
+                            <i class="fas fa-exchange-alt"></i> Delegasikan ke Rekan
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Laporan Hasil Pertemuan -->
+        {% if kunjungan.status == 'in_progress' or kunjungan.status == 'completed' %}
+        <div class="detail-card" style="border-color: #bfdbfe;">
+            <div class="card-title-modern" style="background: #eff6ff; border-bottom-color: #dbeafe;">
+                <div class="card-title-left">
+                    <span class="card-title-icon icon-blue"><i class="fas fa-file-alt"></i></span>
+                    <span>Laporan Hasil Pertemuan</span>
+                </div>
+            </div>
+            <div class="card-body-modern">
+                {% if reports %}
+                    <div class="mb-4">
+                        <span class="info-label mb-2">Riwayat Laporan:</span>
+                        {% for report in reports %}
+                            <div class="p-3 mb-2 rounded-3" style="background: #f8fafc; border: 1px solid #e2e8f0;">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-bold small text-dark"><i class="fas fa-user-edit me-1 text-success"></i> Anda</span>
+                                    <span class="small text-muted"><i class="far fa-clock me-1"></i> {{ report.created_at|date:"d M Y, H:i" }} WIB</span>
+                                </div>
+                                <p class="mb-0 text-secondary small" style="white-space: pre-line; line-height: 1.55;">{{ report.content }}</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center p-4 mb-3 rounded-3" style="background: #f8fafc; border: 1px dashed #cbd5e1;">
+                        <i class="fas fa-folder-open text-muted mb-2" style="font-size: 1.75rem; opacity: 0.5;"></i>
+                        <p class="text-muted small mb-0 fw-semibold">Belum ada catatan laporan pertemuan.</p>
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ report_form.content.id_for_label }}" class="info-label mb-2">Tambah Catatan Laporan Baru:</label>
+                        {{ report_form.content }}
+                        {% if report_form.content.errors %}
+                            <div class="text-danger small mt-1">{{ report_form.content.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    <button type="submit" name="submit_report" class="btn btn-outline-success fw-bold px-3" style="border-radius: 10px;">
+                        <i class="fas fa-save me-1"></i> Simpan Laporan
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Kolom Kanan: Chat Koordinasi & Timeline Status -->
+    <div class="col-lg-4">
+        {% if chat_available %}
+        <div class="chat-callout mb-4">
+            <div class="chat-callout-icon"><i class="fas fa-comments"></i></div>
+            <h5>Chat Koordinasi Aktif</h5>
+            <p>Kunjungan telah disetujui. Anda dapat berkomunikasi dan mengirim dokumen langsung dengan Tamu.</p>
+            <a href="{% url 'tamu:pegawai_chat' %}?session=kunjungan_{{ kunjungan.id }}" class="btn-chat">
+                <span>Buka Chat Koordinasi</span>
+                <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="detail-card">
+            <div class="card-title-modern">
+                <div class="card-title-left">
+                    <span class="card-title-icon icon-slate"><i class="fas fa-history"></i></span>
+                    <span>Timeline Status</span>
+                </div>
+            </div>
+            <div class="card-body-modern">
+                <div class="timeline-container">
+                    {% for history in status_history %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot {% if forloop.first %}active{% endif %}"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">
+                                <span>{{ history.new_status|replace:"_| "|title }}</span>
+                                <span class="timeline-time">{{ history.changed_at|date:"H:i" }} WIB</span>
+                            </div>
+                            <div class="timeline-meta">
+                                {{ history.changed_at|date:"d M Y" }} &bull; Oleh: {{ history.changed_by_type|capfirst }}
+                            </div>
+                            {% if history.notes %}
+                            <div class="timeline-notes">{{ history.notes }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted fst-italic small mb-0 text-center py-3">Belum ada riwayat perubahan status.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Delegasi (Diluar grid agar HTML tetap valid) -->
+{% if can_respond and form %}
+<div class="modal fade" id="delegateModal" tabindex="-1" aria-labelledby="delegateModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px;">
+            <div class="modal-header" style="border-bottom: 1px solid #f1f5f9;">
+                <h5 class="modal-title fw-bold" id="delegateModalLabel">
+                    <i class="fas fa-exchange-alt text-success me-2"></i> Delegasikan Kunjungan
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">Pilih rekan kerja aktif di bidang Anda untuk menangani kunjungan tamu ini.</p>
+                    <div class="mb-3">
+                        <label for="delegateToSelect" class="form-label fw-bold small">Pilih Rekan Kerja</label>
+                        <select id="delegateToSelect" name="delegate_to" class="form-select" required>
                             <option value="">-- Pilih Rekan --</option>
                             {% for rekan in rekan_kerja %}
                                 <option value="{{ rekan.id }}">{{ rekan.name }}</option>
                             {% empty %}
-                                <option value="" disabled>Tidak ada rekan kerja (aktif) di departemen ini.</option>
+                                <option value="" disabled>Tidak ada rekan kerja aktif di departemen ini.</option>
                             {% endfor %}
                         </select>
-                      </div>
-                      <div class="mb-3">
-                        <label class="form-label fw-bold">Alasan Pendelegasian</label>
-                        <textarea name="delegate_reason" class="form-control" rows="3" required placeholder="Contoh: Saya sedang rapat di luar..." style="border-radius:10px;"></textarea>
-                      </div>
                     </div>
-                    <div class="modal-footer" style="border-top: 1px solid #f1f5f9;">
-                      <button type="button" class="btn btn-light" data-bs-dismiss="modal" style="border-radius:10px; font-weight:600;">Batal</button>
-                      <button type="submit" class="btn btn-primary" style="border-radius:10px; font-weight:600;"><i class="fas fa-check"></i> Ya, Delegasikan</button>
-                    </div>
-                  </form>
-                </div>
-            </div>
-            {% endif %}
-            
-            <!-- Report Form -->
-            {% if kunjungan.status == 'in_progress' or kunjungan.status == 'completed' %}
-            <div class="detail-card" style="border: 1px solid #bfdbfe;">
-                <div class="card-title-modern" style="border-bottom-color: #eff6ff;">
-                    <i class="fas fa-file-alt" style="color: #2563eb; background: #dbeafe;"></i> Laporan Hasil Pertemuan
-                </div>
-                <div class="card-body-modern">
-                    {% if reports %}
-                        <div class="mb-4">
-                            <span class="info-label d-block mb-3">Riwayat Laporan:</span>
-                            {% for report in reports %}
-                                <div class="p-3 mb-3" style="background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0;">
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span style="font-weight: 700; font-size: 0.85rem; color: #0f172a;"><i class="fas fa-user-edit me-1 text-primary"></i> Anda</span>
-                                        <span style="font-size: 0.75rem; color: #64748b;"><i class="far fa-clock me-1"></i> {{ report.created_at|date:"d M Y, H:i" }}</span>
-                                    </div>
-                                    <p class="mb-0 text-secondary" style="white-space: pre-line; font-size: 0.95rem; line-height: 1.6;">{{ report.content }}</p>
-                                </div>
-                            {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="text-center p-4 mb-4" style="background: #f8fafc; border-radius: 12px; border: 1px dashed #cbd5e1;">
-                            <i class="fas fa-folder-open text-muted mb-2" style="font-size: 2rem; opacity: 0.5;"></i>
-                            <p class="text-muted mb-0 font-weight-medium">Belum ada catatan laporan pertemuan.</p>
-                        </div>
-                    {% endif %}
-                    
-                    <form method="post">
-                        {% csrf_token %}
-                        <div class="mb-3">
-                            <label class="info-label mb-2 d-block">Tambah Catatan Laporan Baru:</label>
-                            {{ report_form.content }}
-                            {% if report_form.content.errors %}
-                                <div class="text-danger small mt-1">{{ report_form.content.errors.0 }}</div>
-                            {% endif %}
-                        </div>
-                        <button type="submit" name="submit_report" class="btn btn-outline-primary" style="border-radius: 10px; font-weight: 600;">
-                            <i class="fas fa-save me-1"></i> Simpan Laporan
-                        </button>
-                    </form>
-                </div>
-            </div>
-            {% endif %}
-        </div>
-        
-        <!-- Right Column: Timeline & Chat -->
-        <div class="col-lg-4">
-            
-            <div class="detail-card">
-                <div class="card-title-modern">
-                    <i class="fas fa-history" style="color: #64748b; background: #f1f5f9;"></i> Timeline Status
-                </div>
-                <div class="card-body-modern" style="padding-top: 1rem;">
-                    <div class="timeline-container">
-                        {% for history in status_history %}
-                        <div class="timeline-item">
-                            <div class="timeline-dot {% if forloop.first %}active{% endif %}"></div>
-                            <div class="timeline-content">
-                                <div class="timeline-title">
-                                    {{ history.new_status|capfirst|replace:"_| " }}
-                                    <span class="timeline-time">{{ history.changed_at|date:"H:i" }}</span>
-                                </div>
-                                <div class="timeline-meta">
-                                    {{ history.changed_at|date:"d M Y" }} &bull; Oleh: {{ history.changed_by_type|capfirst }}
-                                </div>
-                                {% if history.notes %}
-                                <div class="timeline-notes">
-                                    {{ history.notes }}
-                                </div>
-                                {% endif %}
-                            </div>
-                        </div>
-                        {% empty %}
-                        <p class="text-muted font-italic mb-0 text-center py-4">Belum ada pergerakan status</p>
-                        {% endfor %}
+                    <div class="mb-2">
+                        <label for="delegateReasonInput" class="form-label fw-bold small">Alasan Pendelegasian</label>
+                        <textarea id="delegateReasonInput" name="delegate_reason" class="form-control" rows="3" required placeholder="Contoh: Sedang mengikuti rapat dinas di luar kantor..."></textarea>
                     </div>
                 </div>
-            </div>
-            
-            {% if chat_available %}
-            <div class="chat-callout mt-4">
-                <h5><i class="fas fa-comments fa-lg mb-3"></i><br>Chat Tersedia</h5>
-                <p>Kunjungan telah disetujui. Anda dapat bertukar pesan dan file secara langsung dengan Tamu.</p>
-                <a href="{% url 'tamu:pegawai_chat' %}?session=kunjungan_{{ kunjungan.id }}" class="btn-chat">
-                    Buka Chat Sekarang <i class="fas fa-arrow-right"></i>
-                </a>
-            </div>
-            {% endif %}
-            
+                <div class="modal-footer" style="border-top: 1px solid #f1f5f9;">
+                    <button type="button" class="btn btn-light fw-semibold" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-success fw-bold px-3">
+                        <i class="fas fa-check me-1"></i> Ya, Delegasikan
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}
 <script nonce="{{ csp_nonce }}">
-    // Style form controls dynamically if they don't have classes
-    document.querySelectorAll('textarea, input[type="text"], input[type="datetime-local"]').forEach(el => {
-        if(!el.classList.contains('form-control')) el.classList.add('form-control');
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('textarea, input[type="text"], input[type="datetime-local"]').forEach(function (el) {
+        if (!el.classList.contains('form-control')) {
+            el.classList.add('form-control');
+        }
     });
 
-    // Show/hide rejection reason based on action
-    document.querySelectorAll('input[name="action"]').forEach(function(radio) {
-        radio.addEventListener('change', function() {
-            const rejectionDiv = document.getElementById('rejectionReasonDiv');
-            const rescheduleDiv = document.getElementById('rescheduleTimeDiv');
-            
-            if (this.value === 'reject') {
-                rejectionDiv.style.display = 'block';
-                rescheduleDiv.style.display = 'none';
-            } else if (this.value === 'reschedule') {
-                rejectionDiv.style.display = 'block';
-                rescheduleDiv.style.display = 'block';
-            } else {
-                rejectionDiv.style.display = 'none';
-                rescheduleDiv.style.display = 'none';
-            }
+    const rejectionDiv = document.getElementById('rejectionReasonDiv');
+    const rescheduleDiv = document.getElementById('rescheduleTimeDiv');
+
+    function syncDecisionFields(val) {
+        if (!rejectionDiv || !rescheduleDiv) return;
+        if (val === 'reject') {
+            rejectionDiv.style.display = 'block';
+            rescheduleDiv.style.display = 'none';
+        } else if (val === 'reschedule') {
+            rejectionDiv.style.display = 'block';
+            rescheduleDiv.style.display = 'block';
+        } else {
+            rejectionDiv.style.display = 'none';
+            rescheduleDiv.style.display = 'none';
+        }
+    }
+
+    const radios = document.querySelectorAll('input[name="action"]');
+    radios.forEach(function (radio) {
+        if (radio.checked) {
+            syncDecisionFields(radio.value);
+        }
+        radio.addEventListener('change', function () {
+            syncDecisionFields(this.value);
         });
     });
+});
 </script>
 {% endblock %}
