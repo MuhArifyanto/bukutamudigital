@@ -180,10 +180,30 @@ def pegawai_kunjungan_detail_view(request, pk, pegawai=None):
                     )
                     
                     messages.success(request, f'Permintaan kunjungan telah {action_text}')
+                    if request.POST.get('next') == 'list':
+                        from django.urls import reverse
+                        return_tab = request.POST.get('next_tab', 'menunggu')
+                        if return_tab not in ('menunggu', 'riwayat', 'semua'):
+                            return_tab = 'menunggu'
+                        return redirect(f"{reverse('tamu:pegawai_kunjungan_list')}?tab={return_tab}")
                     return redirect('tamu:pegawai_dashboard')
                     
                 except (PermissionDenied, ValidationError) as e:
                     messages.error(request, str(e))
+                    if request.POST.get('next') == 'list':
+                        from django.urls import reverse
+                        return_tab = request.POST.get('next_tab', 'menunggu')
+                        if return_tab not in ('menunggu', 'riwayat', 'semua'):
+                            return_tab = 'menunggu'
+                        return redirect(f"{reverse('tamu:pegawai_kunjungan_list')}?tab={return_tab}")
+            elif request.POST.get('next') == 'list':
+                err_msgs = [str(err) for errs in form.errors.values() for err in errs]
+                messages.error(request, ' '.join(err_msgs) or 'Data verifikasi tidak valid.')
+                from django.urls import reverse
+                return_tab = request.POST.get('next_tab', 'menunggu')
+                if return_tab not in ('menunggu', 'riwayat', 'semua'):
+                    return_tab = 'menunggu'
+                return redirect(f"{reverse('tamu:pegawai_kunjungan_list')}?tab={return_tab}")
                     
         elif can_respond and 'delegate_to' in request.POST:
             delegate_to_id = request.POST.get('delegate_to')
@@ -293,8 +313,20 @@ def pegawai_kunjungan_list_view(request, pegawai=None):
         # Staff hanya lihat miliknya
         kunjungan_qs = Kunjungan.objects.filter(pegawai=pegawai)
     
+    # Hitung ringkasan tab (1 query sebelum filter)
+    from django.db.models import Count, Q
+    tab_counts = kunjungan_qs.aggregate(
+        total=Count('id'),
+        menunggu=Count('id', filter=Q(status='menunggu_pegawai')),
+    )
+    count_semua = tab_counts['total'] or 0
+    count_menunggu = tab_counts['menunggu'] or 0
+    count_riwayat = max(0, count_semua - count_menunggu)
+
     # Filter by tab
     tab = request.GET.get('tab', 'menunggu')
+    if tab not in ('menunggu', 'riwayat', 'semua'):
+        tab = 'menunggu'
     if tab == 'menunggu':
         # Fokus pada antrean yang butuh aksi segera
         kunjungan_qs = kunjungan_qs.filter(status='menunggu_pegawai')
@@ -316,13 +348,13 @@ def pegawai_kunjungan_list_view(request, pegawai=None):
     # Search
     search_query = request.GET.get('search')
     if search_query:
-        from django.db.models import Q
         kunjungan_qs = kunjungan_qs.filter(
             Q(tamu__name__icontains=search_query) |
+            Q(tamu__instansi__icontains=search_query) |
             Q(purpose__icontains=search_query)
         )
     
-    kunjungan_qs = kunjungan_qs.select_related('tamu', 'pegawai').order_by('-created_at')
+    kunjungan_qs = kunjungan_qs.select_related('tamu', 'pegawai', 'pegawai__department_rel').order_by('-created_at')
     
     # Pagination
     paginator = Paginator(kunjungan_qs, 100)
@@ -336,6 +368,9 @@ def pegawai_kunjungan_list_view(request, pegawai=None):
         'date_filter': date_filter,
         'search_query': search_query,
         'tab': tab,
+        'count_menunggu': count_menunggu,
+        'count_riwayat': count_riwayat,
+        'count_semua': count_semua,
         'active_page': 'kunjungan'
     })
 
