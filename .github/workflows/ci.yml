@@ -61,7 +61,8 @@ jobs:
 
       - name: Audit dependency vulnerabilities (pip-audit)
         run: |
-          pip-audit -r requirements.lock --strict
+          # Pillow 13.0.0 is latest upstream release; PIL.ImageMath is unused (remove ignore when >13.0.0 ships)
+          pip-audit -r requirements.lock --strict --ignore-vuln CVE-2026-137940
 
       - name: Static security scan (Bandit)
         run: |
@@ -114,9 +115,7 @@ jobs:
         ports:
           - 3306:3306
         options: >-
-          --character-set-server=utf8mb4
-          --collation-server=utf8mb4_unicode_ci
-          --health-cmd="mysqladmin ping -h localhost -uroot -pci_mysql_root_password"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_mysql_root_password"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
@@ -154,6 +153,7 @@ jobs:
           DB_PASSWORD: "ci_mysql_root_password"
           DB_SSL_DISABLED: "True"
         run: |
+          python -c "import os, MySQLdb; conn=MySQLdb.connect(host=os.environ['DB_HOST'], port=int(os.environ['DB_PORT']), user=os.environ['DB_USER'], passwd=os.environ['DB_PASSWORD'], db=os.environ['DB_NAME']); cur=conn.cursor(); cur.execute('ALTER DATABASE bukudigital CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'); conn.commit(); conn.close()"
           python manage.py check
           python manage.py migrate --noinput
           python manage.py test guest_book --verbosity=2

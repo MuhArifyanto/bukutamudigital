@@ -1,11 +1,11 @@
-Django==6.0.8
+Django==6.0.11
 daphne==4.2.3
 channels==4.3.2
 mysqlclient==2.2.8
 python-dotenv==1.2.3
 requests==2.34.2
-google-auth==2.57.0
-google-api-python-client==2.200.0
+google-auth==2.63.7
+google-api-python-client==2.204.1
 openpyxl==3.1.5
 pandas==3.0.6
 firebase-admin==7.5.0
@@ -14,5 +14,5 @@ cloudinary==1.46.1
 django-cloudinary-storage==0.3.0
 channels-redis==4.3.0
 redis==8.1.0
-cryptography==50.0.1
+cryptography==51.0.1
 Pillow==13.0.0

@@ -16,7 +16,8 @@ def encrypt_existing_niks(apps, schema_editor):
     pk_col = schema_editor.quote_name(pk_field.column)
 
     with schema_editor.connection.cursor() as cursor:
-        cursor.execute(f"SELECT {pk_col}, {nik_col}, {hash_col} FROM {table_name}")
+        # Identifier tabel dan kolom dikutip dari _meta internal melalui quote_name
+        cursor.execute(f"SELECT {pk_col}, {nik_col}, {hash_col} FROM {table_name}")  # nosec B608
         rows = cursor.fetchall()
         for raw_pk, raw_nik, raw_hash in rows:
             if raw_nik is None or str(raw_nik).strip() == '':
@@ -25,8 +26,9 @@ def encrypt_existing_niks(apps, schema_editor):
             encrypted = encrypt_nik(plain)
             expected_hash = hash_nik(plain)
             if raw_nik != encrypted or raw_hash != expected_hash:
+                # Identifier tabel/kolom dikutip dari _meta internal; seluruh nilai memakai placeholder %s
                 cursor.execute(
-                    f"UPDATE {table_name} SET {nik_col} = %s, {hash_col} = %s WHERE {pk_col} = %s",
+                    f"UPDATE {table_name} SET {nik_col} = %s, {hash_col} = %s WHERE {pk_col} = %s",  # nosec B608
                     [encrypted, expected_hash, raw_pk],
                 )
 
@@ -42,13 +44,14 @@ def decrypt_existing_niks(apps, schema_editor):
     pk_col = schema_editor.quote_name(pk_field.column)
 
     with schema_editor.connection.cursor() as cursor:
-        cursor.execute(f"SELECT {pk_col}, {nik_col} FROM {table_name}")
+        # Identifier tabel dan kolom dikutip dari _meta internal melalui quote_name
+        cursor.execute(f"SELECT {pk_col}, {nik_col} FROM {table_name}")  # nosec B608
         for raw_pk, raw_nik in cursor.fetchall():
             if raw_nik is None:
                 continue
             plain = decrypt_nik(raw_nik)
             cursor.execute(
-                f"UPDATE {table_name} SET {nik_col} = %s, {hash_col} = NULL WHERE {pk_col} = %s",
+                f"UPDATE {table_name} SET {nik_col} = %s, {hash_col} = NULL WHERE {pk_col} = %s",  # nosec B608
                 [(plain or '')[:16], raw_pk],
             )
 

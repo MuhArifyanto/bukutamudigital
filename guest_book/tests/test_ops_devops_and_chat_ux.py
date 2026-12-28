@@ -234,7 +234,7 @@ class DependencyPinningAndDevOpsTests(TestCase):
         self.assertGreater(len(lock_lines), len(req_lines))
         for line in lock_lines:
             self.assertRegex(line, r'^[A-Za-z0-9_.\-]+==[A-Za-z0-9_.\-+]+$')
-        self.assertTrue(any(l.startswith('Django==6.0.8') for l in lock_lines))
+        self.assertTrue(any(l.startswith('Django==6.0.11') for l in lock_lines))
 
     def test_dependabot_and_ci_security_scans_configured(self):
         base = Path(app_settings.BASE_DIR)

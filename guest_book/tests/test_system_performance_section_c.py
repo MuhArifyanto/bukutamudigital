@@ -78,8 +78,8 @@ class DependencySyncTests(TestCase):
         req_pins = self._parse_pins(base / 'requirements.txt')
         lock_pins = self._parse_pins(base / 'requirements.lock')
 
-        self.assertEqual(req_pins.get('django'), '6.0.8')
-        self.assertEqual(req_pins.get('cryptography'), '50.0.1')
+        self.assertEqual(req_pins.get('django'), '6.0.11')
+        self.assertEqual(req_pins.get('cryptography'), '51.0.1')
         self.assertEqual(req_pins.get('pillow'), '13.0.0')
 
         for pkg, version in req_pins.items():

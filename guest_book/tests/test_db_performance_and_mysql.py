@@ -282,6 +282,6 @@ class MySQLTestEngineAndCISupportTests(SimpleTestCase):
         ci_text = ci_path.read_text(encoding='utf-8')
         self.assertIn('mysql-tests:', ci_text)
         self.assertIn('image: mysql:8.0', ci_text)
-        self.assertIn('--collation-server=utf8mb4_unicode_ci', ci_text)
+        self.assertIn('COLLATE utf8mb4_unicode_ci', ci_text)
         self.assertIn("TEST_DB_ENGINE: 'mysql'", ci_text)
         self.assertIn('python manage.py migrate --noinput', ci_text)

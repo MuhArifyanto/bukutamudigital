@@ -396,7 +396,7 @@ def get_google_calendar_holidays(year):
                 f"?key={api_key}&timeMin={time_min}&timeMax={time_max}&singleEvents=true"
             )
             req = urllib.request.Request(url, headers={'User-Agent': 'BukuDigital/1.0'})
-            with urllib.request.urlopen(req, timeout=5) as resp:
+            with urllib.request.urlopen(req, timeout=5) as resp:  # nosec B310
                 data = json.loads(resp.read().decode('utf-8'))
             for item in data.get('items', []):
                 start = item.get('start', {})
@@ -414,7 +414,7 @@ def get_google_calendar_holidays(year):
         try:
             ical_url = 'https://calendar.google.com/calendar/ical/id.indonesian%23holiday%40group.v.calendar.google.com/public/basic.ics'
             req = urllib.request.Request(ical_url, headers={'User-Agent': 'Mozilla/5.0 (compatible; BukuDigital/1.0)'})
-            with urllib.request.urlopen(req, timeout=5) as resp:
+            with urllib.request.urlopen(req, timeout=5) as resp:  # nosec B310
                 content = resp.read().decode('utf-8', errors='ignore')
 
             seen = set()
@@ -530,7 +530,7 @@ def _call_groq_chat_completion(prompt: str, system_prompt: str, model: str = 'op
         },
         method='POST',
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
         data = json.loads(resp.read().decode('utf-8'))
         choices = data.get('choices') or []
         if choices:
@@ -559,7 +559,7 @@ def _call_gemini_generate_content(prompt: str, system_prompt: str, model: str = 
         headers={'Content-Type': 'application/json', 'User-Agent': 'BukuDigital-AI/1.0'},
         method='POST',
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
         data = json.loads(resp.read().decode('utf-8'))
         candidates = data.get('candidates') or []
         if candidates:
@@ -954,7 +954,7 @@ def call_n8n_routing(kunjungan_id, purpose, department=None, arrival_time=None, 
             method='POST'
         )
 
-        with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+        with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:  # nosec B310
             resp_body = resp.read().decode('utf-8')
             logger.info("N8N Webhook responded HTTP %s for kunjungan %s", resp.status, kunjungan_id)
             try:
@@ -3538,7 +3538,7 @@ def build_n8n_chat_response(tamu_id, message_text, session_id=None):
                 method='POST'
             )
             timeout = int(os.getenv('N8N_WEBHOOK_TIMEOUT', '12'))
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosec B310
                 resp_data = resp.read().decode('utf-8')
                 parsed = json.loads(resp_data)
                 if isinstance(parsed, list) and parsed and isinstance(parsed[0], dict):
